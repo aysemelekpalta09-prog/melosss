@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Kelime Gösterici</title>
+  <style>
+    html,body {
+      height: 100%;
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: linear-gradient(135deg, #40E0D0 0%, #FFB6C1 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+    .box {
+      width: 50vw;
+      height: 40vh;
+      min-width: 320px;
+      min-height: 200px;
+      max-width: 900px;
+      max-height: 700px;
+      background: rgba(255,255,255,0.05);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      box-shadow: 0 8px 30px rgba(0,0,0,0.15);
+      text-align: center;
+      margin-bottom: 20px;
+    }
+    .word {
+      font-size: calc(18px + 4vw);
+      font-weight: 700;
+      color: #ffffff;
+      text-transform: uppercase;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+    }
+    .word.visible {
+      opacity: 1;
+      animation: blinkFlicker 1s steps(2,end) infinite;
+    }
+    @keyframes blinkFlicker {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0.6; }
+    }
+    .controls {
+      display: flex;
+      gap: 15px;
+    }
+    button {
+      padding: 10px 18px;
+      font-size: 16px;
+      font-weight: bold;
+      border: none;
+      border-radius: 6px;
+      cursor: pointer;
+      background: #ffffffaa;
+    }
+    button:hover {
+      background: #fff;
+    }
+  </style>
+</head>
+<body>
+  <div class="box">
+    <div id="word" class="word"></div>
+  </div>
+
+  <div class="controls">
+    <button id="startBtn">START</button>
+    <button id="stopBtn">STOP</button>
+  </div>
+
+  <script>
+    const words = [
+      "kalem","poğaça","parmak","sonbahar","teknoloji","nüfus","ılıman","mürdüm",
+      "hafta","nilüfer","bıçak","şampuan","noel","kundura","badem","mağaza",
+      "huzurevi","afet","lunapark","biber","ton balığı","millet","terlik","mars","yuvarlak"
+    ];
+
+    const el = document.getElementById('word');
+    const startBtn = document.getElementById('startBtn');
+    const stopBtn = document.getElementById('stopBtn');
+
+    let index = 0;
+    let running = false;
+    let timeoutId = null;
+
+    function randomDurationMs() {
+      return Math.floor(3000 + Math.random() * 1000); // 3-4 saniye
+    }
+
+    function showNext() {
+      if (!running || index >= words.length) {
+        running = false;
+        return;
+      }
+
+      const word = words[index].toUpperCase();
+      el.textContent = word;
+      el.classList.add('visible');
+
+      timeoutId = setTimeout(() => {
+        el.classList.remove('visible');
+        timeoutId = setTimeout(() => {
+          index++;
+          showNext();
+        }, 500);
+      }, randomDurationMs());
+    }
+
+    startBtn.addEventListener('click', () => {
+      if (!running) {
+        index = 0;
+        running = true;
+        showNext();
+      }
+    });
+
+    stopBtn.addEventListener('click', () => {
+      running = false;
+      clearTimeout(timeoutId);
+      el.textContent = "";
+      el.classList.remove('visible');
+    });
+  </script>
+</body>
+</html>
